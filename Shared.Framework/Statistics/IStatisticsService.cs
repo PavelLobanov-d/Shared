@@ -1,6 +1,7 @@
 ﻿using CSharpFunctionalExtensions;
 using Shared.Kernel.ErrorsShared;
 using Shared.Kernel.Statistics;
+using System.Data;
 
 namespace Shared.Framework.Statistics;
 
@@ -43,6 +44,20 @@ public interface IStatisticsService
             string description,
             Guid? parentId,
             string? parentTypeName,
+            CancellationToken cancellationToken);
+    /// <summary>
+    /// создать запись статистики в существующей транзакции
+    /// </summary>
+    public Task<Result<Guid, Error>> CreateAsync(
+            Guid objectId,
+            string objectTypeName,
+            Statistica.Level level,
+            Statistica.Action action,
+            string description,
+            Guid? parentId,
+            string? parentTypeName,
+            IDbConnection connection,
+            IDbTransaction? transaction,
             CancellationToken cancellationToken);
     /// <summary>
     /// получить записи статистики по Id объекта

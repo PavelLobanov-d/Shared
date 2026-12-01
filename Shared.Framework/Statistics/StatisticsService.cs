@@ -2,6 +2,7 @@
 using Shared.Kernel.ErrorsShared;
 using Shared.Kernel.Statistics;
 using Microsoft.Extensions.Logging;
+using System.Data;
 //using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace Shared.Framework.Statistics
@@ -74,6 +75,42 @@ namespace Shared.Framework.Statistics
             null,
             null,
             cancellationToken);
+        }
+        /// <summary>
+        /// создать запись статистики в существующей транзакции
+        /// </summary>
+        public async Task<Result<Guid, Error>> CreateAsync(
+            Guid objectId,
+            string objectTypeName,
+            Statistica.Level level,
+            Statistica.Action action,
+            string description,
+            Guid? parentId,
+            string? parentTypeName,
+            IDbConnection connection,
+            IDbTransaction? transaction,
+            CancellationToken cancellationToken)
+        {
+            Statistica newObj = Statistica.Create(
+                objectId,
+                objectTypeName,
+                level,
+                action,
+                description,
+                parentId,
+                parentTypeName);
+
+            var result = await _statisticsRepository
+                .AddAsync(newObj, connection, transaction, cancellationToken)
+                .ConfigureAwait(false);
+
+            if (result.IsFailure)
+            {
+                _logger.LogError("Error creating record of Statictica");
+                return GeneralErrors.Failure("ошибка запроса на создание");
+            }
+
+            return result.Value;
         }
         /// <summary>
         /// получить записи статистики по Id объекта

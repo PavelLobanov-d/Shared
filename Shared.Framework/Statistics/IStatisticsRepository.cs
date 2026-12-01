@@ -3,6 +3,7 @@ using Shared.Kernel.ErrorsShared;
 using Shared.Kernel.Statistics;
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Text;
 
 namespace Shared.Framework.Statistics;
@@ -16,6 +17,14 @@ public interface IStatisticsRepository
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     public Task<Result<Guid, Errors>> AddAsync(Statistica statistica, CancellationToken cancellationToken = default);
+    /// <summary>
+    /// добавить запись статистики в существующее соединение и транзакцию
+    /// </summary>
+    public Task<Result<Guid, Error>> AddAsync(
+        Statistica statistica,
+        IDbConnection connection,
+        IDbTransaction? transaction,
+        CancellationToken cancellationToken = default);
     /// <summary>
     /// получить записи статистики по Id объекта
     /// </summary>
